@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITLS - Phases</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <style>
+        :root { 
+            --bg: #0a0a0a; --surface: #1a1a1a; --text: #b3b3b3; 
+            --accent: #333333; --green: #00ff66; --yellow: #ffb700; --red: #ff3333;
+        }
+
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 250px; background: var(--surface); padding: 20px; position: fixed; height: 100%; box-sizing: border-box; }
+        .sidebar h2 { color: #fff; border-bottom: 1px solid var(--accent); padding-bottom: 10px; }
+        .sidebar a { display: block; color: var(--text); text-decoration: none; padding: 10px 0; font-size: 1.1rem; transition: color 0.2s; }
+        .sidebar a:hover { color: #fff; }
+
+        .content { margin-left: 250px; padding: 30px; width: 100%; box-sizing: border-box; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .card { background: var(--surface); padding: 25px; border-radius: 8px; border: 1px solid var(--accent); transition: all 0.3s; }
+        
+        .active-green { border-color: var(--green) !important; box-shadow: 0 0 10px rgba(0, 255, 102, 0.1); }
+        .active-yellow { border-color: var(--yellow) !important; box-shadow: 0 0 10px rgba(255, 183, 0, 0.1); }
+        
+        .main-timer-card { grid-column: span 2; text-align: center; padding: 40px; }
+        .timer-display { font-size: 5rem; font-weight: bold; color: #fff; font-family: monospace; margin: 10px 0; }
+        .status-badge { display: inline-block; padding: 6px 15px; border-radius: 20px; background: var(--accent); color: #fff; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; }
+
+        .phase-label { font-size: 1.2rem; color: #fff; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .light-indicator { width: 15px; height: 15px; border-radius: 50%; background: #555; display: inline-block; } 
+        #account { display: flex; flex-direction: row; gap: 10px; font-size: 12px; align-items: center; margin-left: 90%; } 
+        #logout-btn { background: var(--bg); border: 1px solid var(--accent); color: var(--text); padding: 10px 15px; border-radius: 4px; cursor: pointer; transition: 0.2s;} 
+        #logout-btn:hover { background: var(--accent); color: #fff;} 
+        
+        /* Dynamic Sync Button Styling */
+        .sync-btn { border: none; padding: 15px 40px; font-size: 1.3rem; font-weight: bold; border-radius: 6px; margin-bottom: 20px; transition: 0.2s; cursor: pointer; }
+        
+        /* State 1: Disabled (No Payload) */
+        .sync-btn:disabled { background: #333; color: #777; cursor: not-allowed; }
+        
+        /* State 2: Ready to Start (Payload Arrived) */
+        .sync-btn.ready { background: var(--green); color: #000; box-shadow: 0 0 15px rgba(0, 255, 102, 0.4); }
+        .sync-btn.ready:hover { background: #00cc55; transform: scale(0.98); }
+        
+        /* State 3: Running */
+        .sync-btn.running { background: #222; color: var(--green); border: 1px solid var(--green); cursor: default;}
+
+        .footer {position: fixed; bottom: 0; left: 0; width: 250px; text-align: center;}
+        
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; }
+            .content { margin-left: 0; padding: 15px; }
+            .grid { grid-template-columns: 1fr; }
+            .main-timer-card { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>ITLS</h2>
+        <a href="stream.html">Live Feed</a>
+        <a href="phases.html" style="background-color: #0a0a0a;">Phase info</a>
+        <a href="users.html">User Management</a>
+        <a href="settings.html">System Config</a>
+        <a href="reports.html">Data Reports</a>
+    </div>
+    
+    <div class="content">
+        <form id="account" action="/api/logout" method="POST">
+            <button type="submit" id="logout-btn">Log Out</button>
+        </form>
+        
+        <h1>Dynamic Phase Counter</h1>
+        <div class="grid">
+            <div class="card main-timer-card">
+                <!-- Dynamic Start Button -->
+                <button id="start-btn" class="sync-btn" disabled>Waiting for Payload...</button>
+                <br>
+                <div class="status-badge" id="current-state-badge">System Idle</div>
+                <div class="timer-display" id="countdown-timer">00.0s</div>
+                <p id="state-desc" style="margin: 0; color: var(--text);">
+                    Send a payload from the Python Engine to activate.</p>
+            </div>
+
+            <div class="card" id="card-p1">
+                <div class="phase-label">
+                    <span>Phase 1 (North-South)</span>
+                    <span class="light-indicator" id="ind-p1"></span>
+                </div>
+                <p>Allocated Green: <strong id="val-p1">-- s</strong></p>
+                <p>Clearance Buffer: <strong id="val-b1">-- s</strong></p>
+            </div>
+
+            <div class="card" id="card-p2">
+                <div class="phase-label">
+                    <span>Phase 2 (East-West)</span>
+                    <span class="light-indicator" id="ind-p2"></span>
+                </div>
+                <p>Allocated Green: <strong id="val-p2">-- s</strong></p>
+                <p>Clearance Buffer: <strong id="val-b2">-- s</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STATES = { P1_GREEN: 0, P1_YELLOW: 1, P2_GREEN: 2, P2_YELLOW: 3 };
+
+        let currentState = STATES.P1_GREEN;
+        let timeLeftMs = 0; 
+        let timerInterval = null; 
+        let isRunning = false;  
+        let cycleStart = null;
+        let p1Duration = 0;
+        let bf1Duration = 0;
+        let p2Duration = 0;
+        let bf2Duration = 0;
+        let cycleTracker = false; 
+        
+        // NO DEFAULT VALUES. The system relies entirely on Python payloads.
+        let currentTimings = null;
+        let latestPayload = null; 
+
+        // UI DOM Elements
+        const timerEl = document.getElementById('countdown-timer');
+        const badgeEl = document.getElementById('current-state-badge');
+        const descEl = document.getElementById('state-desc');
+        const startBtn = document.getElementById('start-btn');
+        
+        const cardP1 = document.getElementById('card-p1');
+        const cardP2 = document.getElementById('card-p2');
+        const indP1 = document.getElementById('ind-p1');
+        const indP2 = document.getElementById('ind-p2');
+
+        // --- FETCH PAYLOADS CONTINUOUSLY ---
+        async function fetchPayloads() {
+            try {
+                const res = await fetch('/api/phases');
+                const data = await res.json();
+ 
+                // If we receive more valid payloads from Node.js
+                if (data && data.p1 && cycleTracker) {
+                    let setDuration = p1Duration + bf1Duration + p2Duration + bf2Duration;
+                    console.log("phaseData: "+ p1Duration +", "+ bf1Duration +", "+ p2Duration +", "+ bf2Duration +" & cycleDuration: "+ setDuration);
+                    let elapsedDuration = Date.now() - cycleStart;
+                    console.log("cycleStartTime(" + cycleStart + ") & elapsedTime(" + elapsedDuration + ")");
+                    let durationCheck = setDuration - elapsedDuration;
+                    console.log("remainingTime: " + durationCheck);
+
+                    if (durationCheck > -1000 && durationCheck < 1000) {
+                        // Store it as the newest available payload
+                        latestPayload = {
+                            p1: data.p1,
+                            buff1: data.buffer1,
+                            p2: data.p2,
+                            buff2: data.buffer2
+                        };
+
+                        // Update UI text
+                        document.getElementById('val-p1').innerText = (data.p1 / 1000).toFixed(1) + 's';
+                        document.getElementById('val-b1').innerText = (data.buffer1 / 1000).toFixed(1) + 's';
+                        document.getElementById('val-p2').innerText = (data.p2 / 1000).toFixed(1) + 's';
+                        document.getElementById('val-b2').innerText = (data.buffer2 / 1000).toFixed(1) + 's';
+
+                        p1Duration = data.p1;
+                        bf1Duration = data.buffer1;
+                        p2Duration = data.p2;
+                        bf2Duration = data.buffer2;
+                    }
+
+                    // If system is stopped, enable the START button
+                    if (!isRunning) {
+                        startBtn.disabled = false;
+                        startBtn.className = "sync-btn ready";
+                        startBtn.innerText = "▶ Start Cycle";
+                        descEl.innerText = "New payload received. Ready to execute.";
+                    }
+                }
+
+                // If we receive the first valid payload from Node.js
+                if (data && data.p1 && !cycleTracker) {
+
+                    // Store it as the newest available payload
+                    latestPayload = {
+                        p1: data.p1,
+                        buff1: data.buffer1,
+                        p2: data.p2,
+                        buff2: data.buffer2
+                    };
+
+                    // Update UI text
+                    document.getElementById('val-p1').innerText = (data.p1 / 1000).toFixed(1) + 's';
+                    document.getElementById('val-b1').innerText = (data.buffer1 / 1000).toFixed(1) + 's';
+                    document.getElementById('val-p2').innerText = (data.p2 / 1000).toFixed(1) + 's';
+                    document.getElementById('val-b2').innerText = (data.buffer2 / 1000).toFixed(1) + 's';
+                    
+                    cycleTracker = true
+                    p1Duration = data.p1;
+                    bf1Duration = data.buffer1;
+                    p2Duration = data.p2;
+                    bf2Duration = data.buffer2;
+
+                    // If system is stopped, enable the START button
+                    if (!isRunning) {
+                        startBtn.disabled = false;
+                        startBtn.className = "sync-btn ready";
+                        startBtn.innerText = "▶ Start Cycle";
+                        descEl.innerText = "New payload received. Ready to execute.";
+                    }
+                }                
+            } catch (e) {
+                console.log("No payload new available yet or sync failed.");
+                descEl.innerText = "!!! No payload new available yet or sync failed !!!";
+            }
+        }
+        
+        // Check for new payloads
+        fetchPayloads();
+        setInterval(fetchPayloads, 500);
+
+        // --- STATE MACHINE ---
+        function enterState(state) {
+            currentState = state;
+            
+            cardP1.className = 'card';
+            cardP2.className = 'card';
+            indP1.style.background = '#333';
+            indP2.style.background = '#333';
+
+            switch (currentState) {
+                case STATES.P1_GREEN:
+                    cycleStart = Date.now();
+                    timeLeftMs = currentTimings.p1;
+                    badgeEl.innerText = "Phase 1 - Green";
+                    badgeEl.style.background = "var(--green)";
+                    badgeEl.style.color = "#000";
+                    descEl.innerText = "North-South traffic flow is active.";
+                    cardP1.classList.add('active-green');
+                    indP1.style.background = "var(--green)";
+                    indP2.style.background = "var(--red)";
+                    break;
+                    
+                case STATES.P1_YELLOW:
+                    timeLeftMs = currentTimings.buff1;
+                    badgeEl.innerText = "Phase 1 - Transition";
+                    badgeEl.style.background = "var(--yellow)";
+                    badgeEl.style.color = "#000";
+                    descEl.innerText = "Clearing intersection. Yellow clearance active.";
+                    cardP1.classList.add('active-yellow');
+                    indP1.style.background = "var(--yellow)";
+                    indP2.style.background = "var(--red)";
+                    break;
+                    
+                case STATES.P2_GREEN:
+                    timeLeftMs = currentTimings.p2;
+                    badgeEl.innerText = "Phase 2 - Green";
+                    badgeEl.style.background = "var(--green)";
+                    badgeEl.style.color = "#000";
+                    descEl.innerText = "East-West traffic flow is active.";
+                    cardP2.classList.add('active-green');
+                    indP2.style.background = "var(--green)";
+                    indP1.style.background = "var(--red)";
+                    break;
+                    
+                case STATES.P2_YELLOW:
+                    timeLeftMs = currentTimings.buff2;
+                    badgeEl.innerText = "Phase 2 - Transition";
+                    badgeEl.style.background = "var(--yellow)";
+                    badgeEl.style.color = "#000";
+                    descEl.innerText = "Clearing intersection. Yellow clearance active.";
+                    cardP2.classList.add('active-yellow');
+                    indP2.style.background = "var(--yellow)";
+                    indP1.style.background = "var(--red)";
+                    break;
+            }
+        }
+
+        function stopSystem(message) {
+            timerInterval = null;
+            isRunning = false;
+            
+            badgeEl.innerText = "Live Counter Stopped!";
+            badgeEl.style.background = "var(--accent)";
+            badgeEl.style.color = "#fff";
+            descEl.innerText = message;
+            
+            startBtn.disabled = true;
+            startBtn.className = "sync-btn";
+            startBtn.innerText = "No New Payload or sync error...";
+            
+            cardP1.className = 'card';
+            cardP2.className = 'card';
+            indP1.style.background = '#333';
+            indP2.style.background = '#333';
+        }
+
+        // --- TIMER TICK & LOOP LOGIC ---
+        function tick() {
+            if (timeLeftMs <= 0) {
+                
+                // If we just finished a full cycle (P2_YELLOW ended)
+                if (currentState === STATES.P2_YELLOW) {
+                    // Check if Python sent a NEW payload during the last cycle
+                    if (latestPayload) {
+                        currentTimings = latestPayload; // Load the new times
+                        latestPayload = null;           // Consume it
+                        enterState(STATES.P1_GREEN);    // Loop back to start
+                    } else {
+                        // No new payload arrived. Stop the loop rather than using old data.
+                        stopSystem("!! No payload available yet or sync failed !!");
+                    }
+                } else {
+                    // Move to next phase within the current cycle
+                    enterState(currentState + 1);
+                }
+                return;
+            }
+            
+            timeLeftMs -= 100;
+            let seconds = Math.max(0, timeLeftMs / 1000);
+            timerEl.innerText = seconds.toFixed(1) + 's';
+        }
+
+        // --- MANUAL START BUTTON ---
+        startBtn.addEventListener('click', () => {
+            if (!latestPayload) return;
+            
+            // Lock in the payload and mark it as consumed
+            currentTimings = latestPayload;
+            latestPayload = null; 
+            
+            isRunning = true;
+            startBtn.disabled = true; 
+            startBtn.className = "sync-btn running";
+            startBtn.innerText = "Active Loop (Synced from Payloads)";
+            
+            enterState(STATES.P1_GREEN);
+            timerInterval = setInterval(tick, 99);
+        });
+
+    </script>
+
+    <div class="footer">
+        <p class="footer-text">ITLS &copy; 2026</p>
+    </div>
+</body>
+<script src="/shared_scripts/shared.js"></script>
+</html>

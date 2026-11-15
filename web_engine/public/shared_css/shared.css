@@ -1,0 +1,268 @@
+/* Design Tokens */
+:root { 
+    --bg: #0a0a0a; 
+    --surface: #1a1a1a; 
+    --text: #b3b3b3; 
+    --accent: #4a4a4a; 
+}
+
+/* Global Layout */
+body { 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'Segoe UI', sans-serif; 
+    background: var(--bg); 
+    color: var(--text); 
+    display: flex; 
+    min-height: 100vh; 
+}
+
+/* Center layout modifier for authentication views */
+body.login-page {
+    justify-content: center; 
+    align-items: center; 
+    height: 100vh; 
+}
+
+/* Sidebar Navigation Component */
+.sidebar { 
+    width: 250px; 
+    background: var(--surface); 
+    padding: 20px; 
+    position: fixed; 
+    height: 100%; 
+    box-sizing: border-box; 
+}
+
+.sidebar h2 { 
+    color: #fff; 
+    border-bottom: 1px solid var(--accent); 
+    padding-bottom: 10px; 
+}
+
+.sidebar a { 
+    display: block; 
+    color: var(--text); 
+    text-decoration: none; 
+    padding: 10px; 
+    font-size: 1.1rem; 
+    transition: color 0.2s; 
+}
+
+.sidebar a:hover { 
+    color: #fff; 
+    background-color: #0a0a0a;
+}
+
+/* Main Content Panels */
+.content { 
+    display: block;
+    margin-left: 250px; 
+    padding: 30px; 
+    width: 100%;
+ 
+}
+
+.card { 
+    background: var(--surface); 
+    padding: 20px; 
+    border-radius: 8px; 
+    border: 1px solid var(--accent); 
+    margin-bottom: 20px; 
+    overflow-x: auto; 
+}
+
+/* Authentication Form Panel */
+.login-box { 
+    background: var(--surface); 
+    padding: 40px; 
+    border-radius: 8px; 
+    border: 1px solid var(--accent); 
+    width: 100%; 
+    max-width: 400px; 
+    box-sizing: border-box; 
+    text-align: center; 
+}
+
+.login-box h1 { 
+    margin-top: 0; 
+    color: #fff; 
+    border-bottom: 1px solid var(--accent); 
+    padding-bottom: 15px; 
+    margin-bottom: 30px; 
+}
+
+.error { 
+    color: #ff5555; 
+    margin-bottom: 15px; 
+    display: none; 
+}
+
+/* Data Tables */
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 15px; 
+}
+
+th, td { 
+    padding: 12px; 
+    text-align: left; 
+    border-bottom: 1px solid var(--accent); 
+}
+
+th { 
+    color: #fff; 
+    font-weight: normal; 
+}
+
+tr:hover { 
+    background: rgba(255, 255, 255, 0.05); 
+}
+
+/* Form Inputs & Layout Variants */
+label { 
+    display: block; 
+    margin-bottom: 5px; 
+    color: #fff; 
+}
+
+input, select { 
+    background: var(--bg); 
+    border: 1px solid var(--accent); 
+    color: var(--text); 
+    padding: 10px; 
+    border-radius: 4px; 
+    width: 100%; 
+    box-sizing: border-box; 
+    margin-bottom: 15px;
+    font-size: 1rem;
+}
+
+/* Inline form rule for horizontal form layouts */
+.form-inline input,
+.form-inline select {
+    width: auto;
+    display: inline-block;
+    margin-right: 10px; 
+    margin-bottom: 10px;
+}
+
+/* Explicit dimensional overrides for login panels */
+.login-box input {
+    padding: 12px;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+/* Buttons & Actions */
+button { 
+    background: var(--bg); 
+    border: 1px solid var(--accent); 
+    color: var(--text); 
+    padding: 10px 15px; 
+    border-radius: 4px; 
+    cursor: pointer; 
+    margin-right: 10px; 
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    font-size: 1rem;
+}
+
+button:hover { 
+    background: var(--accent); 
+    color: #fff; 
+}
+
+/* Specific styling modifier for authentication button panels */
+.login-box button {
+    width: 100%; 
+    background: var(--accent); 
+    color: #fff; 
+    border: none; 
+    padding: 12px; 
+    font-weight: bold; 
+    margin-right: 0;
+}
+
+.login-box button:hover { 
+    background: #666; 
+}
+
+/* Media & Video Streaming Panels */
+#video-container { 
+    border-radius: 8px; 
+    border: 1px solid var(--accent); 
+}
+
+/* Footer */
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 250px;
+  text-align: center;
+}
+
+#updt-time {
+    padding: 10px;
+    font-size: 12px;
+    font-weight: 300;
+    color: silver;
+}
+
+#account {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    font-size: 12px;
+    align-items: center;
+    margin-left: 90%;
+}
+
+#login-btn { 
+    background: var(--bg); 
+    border: 1px solid var(--accent); 
+    color: var(--text); 
+    padding: 10px 15px; 
+    border-radius: 4px; 
+    cursor: pointer; 
+    margin-right: 10px; 
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    font-size: 1rem;
+}
+
+#login-btn:hover { 
+    background: var(--accent); 
+    color: #fff; 
+}
+
+.config-div {
+    padding: 0px;
+    margin: 0px;
+    width: 99%;
+    height: fit-content;
+    border: 1px solid var(--text);
+}
+
+.config-div h2 {
+    padding: 10px;
+    margin: 0;
+    width: fill;
+    background-color: #0a0a0a;
+    font-size: 20px;
+}
+
+.config-div h3 {
+    width: fill;
+    font-size: 17px;
+    font-weight: 400;
+    padding-left: 10px;
+}
+
+/* Responsive Viewport Adaptations */
+@media (max-width: 768px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: relative; padding: 15px; border-bottom: 1px solid var(--accent); }
+    .sidebar a { display: inline-block; padding: 10px 15px; }
+    .content { margin-left: 0; padding: 15px; }
+}

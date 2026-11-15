@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITLS - User Management</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="stylesheet" href="/shared_css/shared.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>ITLS</h2>
+        <a href="stream.html">Live Feed</a>
+        <a href="phases.html">Phase info</a>
+        <a href="users.html" style="background-color: #0a0a0a;">User Management</a>
+        <a href="settings.html">System Config</a>
+        <a href="reports.html">Data Reports</a>
+    </div>
+    
+    <div class="content">
+        <form id="account" action="/api/logout" method="POST">
+        <button type="submit" id="logout-btn">Log Out</button>
+        </form>
+
+        <h1>User Management</h1>
+
+        <h3>System Users</h3>
+        <div id="users-table" class="card">
+
+        </div>
+
+        <div class="card">
+            <h3>Add New User</h3>
+            <form action="/api/users/add" method="POST" style="display: flex; flex-wrap: wrap; align-items: center;">
+                <input type="text" id="full_name" name="full_name" required placeholder="Full Name">
+                <input type="date" id="dob" name="dob" required>
+                <input type="email" id="email" name="email" required placeholder="Email">
+                <input type="text" id="username" name="username" placeholder="Username" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <select name="role" required>
+                    <option value="monitor">Monitor</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <select name="status" required>
+                    <option value="activated">Activated</option>
+                    <option value="deactivated">Deactivated</option>
+                </select>
+                <button type="submit">Create User</button>
+            </form>
+        </div><br><br>
+
+        <div class="card">
+            <h3>Reset User Password</h3>
+            <form action="/api/users/reset_password" method="POST" style="display: flex; flex-wrap: wrap; align-items: center;">
+                <input type="number" id="id" name="id" placeholder="Enter User Id" required>
+                <input type="password" id="password" name="password" placeholder="Enter New Password" required>
+                <button type="submit">Reset Password</button>
+            </form>
+        </div><br><br>
+
+        <div class="card">
+            <h3>Activate User</h3>
+            <form action="/api/users/activateUser" method="POST" style="display: flex; flex-wrap: wrap; align-items: center;">
+                <input type="number" id="id" name="id" placeholder="Enter User Id" required>
+                <button type="submit">Activate User</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Deactivate User</h3>
+            <form action="/api/users/deactivateUser" method="POST" style="display: flex; flex-wrap: wrap; align-items: center;">
+                <input type="number" id="id" name="id" placeholder="Enter User Id" required>
+                <button type="submit">Deactivate User</button>
+            </form>
+        </div>
+    </div>
+    <div class="footer">
+            <p class="footer-text">ITLS &copy; 2026</p>
+    </div>
+</body>
+<script>
+    // Global variable to hold a data array
+    let localUsers = [];
+
+    async function loadUsersData() {
+        const container = document.getElementById('users-table');
+        
+        try {
+            const response = await fetch('/api/users-data');
+            if (!response.ok) throw new Error('Network response failure');
+            
+            // Populate the global array with data from backend
+            localUsers = await response.json();
+
+            if (localUsers.length === 0) {
+                container.innerHTML = '<p>No records found. Admin access required.</p>';
+                return;
+            }
+
+            let tableHTML = `
+                <table id="users-table-el" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                    <thead>
+                        <tr style="background-color: #000000;">
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">User ID</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Full Name</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">DoB</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Email</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Username</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Role</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            localUsers.forEach(log => {
+                tableHTML += `
+                    <tr>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.id}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.full_name}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.dob}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.email}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.username}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.role}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.status}</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `</tbody></table>`;
+            container.innerHTML = tableHTML;
+
+        } catch (error) {
+            console.error('Error fetching logs:', error);
+            container.innerHTML = '<p style="color: red;">Failed to get Users data. Admin access required.</p>';
+        }
+    }
+
+    // Attach Click Events to buttons when DOM loads
+    window.addEventListener('DOMContentLoaded', () => {
+        loadUsersData();
+    });
+</script>
+<script src="/shared_scripts/shared.js"></script>
+<script>
+    document.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'loginBtn') {
+        loginFunction();
+    }
+});
+</script>
+</html>

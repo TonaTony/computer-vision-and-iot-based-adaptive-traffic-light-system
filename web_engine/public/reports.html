@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITLS - Reports</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="stylesheet" href="/shared_css/shared.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>ITLS</h2>
+        <a href="stream.html">Live Feed</a>
+        <a href="phases.html">Phase info</a>
+        <a href="users.html">User Management</a>
+        <a href="settings.html">System Config</a>
+        <a href="reports.html" style="background-color: #0a0a0a;">Data Reports</a>
+    </div>
+    
+    <div class="content">
+        <form id="account" action="/api/logout" method="POST">
+        <button type="submit" id="logout-btn">Log Out</button>
+        </form>
+
+        <h1>Traffic Logs</h1>
+
+        <div>
+            <button id="btn-csv">Export Report as CSV</button>
+            <button id="btn-pdf">Export Report as PDF</button>
+        </div><br>
+        
+        <div id="reports-table" class="card">
+        </div>
+    </div>
+
+    <div class="footer">
+            <p class="footer-text">ITLS &copy; 2026</p>
+    </div>
+</body>
+<script>
+    // Global variable to hold a data array for exporting
+    let localTrafficLogs = [];
+
+    async function loadTrafficReports() {
+        const container = document.getElementById('reports-table');
+        
+        try {
+            const response = await fetch('/api/traffic-data');
+            if (!response.ok) throw new Error('Network response failure');
+            
+            // Populate the global array with data from backend
+            localTrafficLogs = await response.json();
+
+            if (localTrafficLogs.length === 0) {
+                container.innerHTML = '<p>No records found. Admin access required.</p>';
+                return;
+            }
+
+            let tableHTML = `
+                <table id="traffic-table-el" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                    <thead>
+                        <tr style="background-color: #000000;">
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Cycle ID</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Timestamp</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Mode</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Cars P1</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Cars P2</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">P1 Duration</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">P2 Duration</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Buffer1</th>
+                            <th style="border: 1px solid #ccc; padding: 10px; text-align: left;">Buffer2</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            localTrafficLogs.forEach(log => {
+                const formattedDate = log.timestamp ? new Date(log.timestamp).toLocaleString() : 'N/A';
+                tableHTML += `
+                    <tr>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.cycle_id}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${formattedDate}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.mode}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.cars_p1}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.cars_p2}</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.p1_duration}s</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.p2_duration}s</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.buffer1}s</td>
+                        <td style="border: 1px solid #ccc; padding: 10px;">${log.buffer2}s</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `</tbody></table>`;
+            container.innerHTML = tableHTML;
+
+        } catch (error) {
+            console.error('Error fetching logs:', error);
+            container.innerHTML = '<p style="color: red;">Failed to load traffic log data.</p>';
+        }
+    }
+
+    // Function to parse JSON arrays into a downloadable CSV string
+    function exportToCSV() {
+        if (localTrafficLogs.length === 0) return alert('No data available to export.');
+
+        const headers = ['Cycle ID', 'Timestamp', 'Mode', 'Cars P1', 'Cars P2', 'P1 Duration', 'P2 Duration', 'Buffer1', 'Buffer2'];
+        
+        // Map data keys precisely to match database table columns
+        const rows = localTrafficLogs.map(log => [
+            log.cycle_id,
+            `"${log.timestamp ? new Date(log.timestamp).toLocaleString() : 'N/A'}"`,
+            `"${log.mode}"`, // Wrap strings in quotes to prevent break formatting issues
+            log.cars_p1,
+            log.cars_p2,
+            log.p1_duration,
+            log.p2_duration,
+            log.buffer1,
+            log.buffer2,
+        ]);
+
+        // Combine headers and data rows with line breaks
+        const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        
+        // Create an invisible anchor link element to force browser file download
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute('download', 'traffic_report.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Function to cleanly target and isolate the table elements into a printable format
+    function exportToPDF() {
+        const tableElement = document.getElementById('reports-table').innerHTML;
+        if (!tableElement || localTrafficLogs.length === 0) return alert('No table content available to export.');
+
+        // Open a clean browser window context
+        const printWindow = window.open('', '_blank', 'height=600,width=800');
+        
+        // Write bare-minimum semantic layout styles so it outputs perfectly onto A4 paper
+        printWindow.document.write('<html><head><title>Traffic Report PDF Export</title>');
+        printWindow.document.write('<style>');
+        printWindow.document.write('body { font-family: sans-serif; padding: 20px; }');
+        printWindow.document.write('table { width: 100%; border-collapse: collapse; margin-top: 10px; }');
+        printWindow.document.write('th, td { border: 1px solid #000; padding: 8px; text-align: left; font-size: 12px; }');
+        printWindow.document.write('th { background-color: #eaeaea; }');
+        printWindow.document.write('</style></head><body>');
+        printWindow.document.write('<h2>Traffic logs System Report</h2>');
+        printWindow.document.write(tableElement); // Drop the built table html inside
+        printWindow.document.write('</body></html>');
+        
+        printWindow.document.close();
+        printWindow.focus();
+        
+        // Execute printer prompt (allows user to select 'Save as PDF' layout directly)
+        printWindow.print();
+        printWindow.close();
+    }
+
+    // Attach Click Events to buttons when DOM loads
+    window.addEventListener('DOMContentLoaded', () => {
+        loadTrafficReports();
+        document.getElementById('btn-csv').addEventListener('click', exportToCSV);
+        document.getElementById('btn-pdf').addEventListener('click', exportToPDF);
+    });
+</script>
+</html>

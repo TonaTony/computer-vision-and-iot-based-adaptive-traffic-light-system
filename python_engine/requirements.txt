@@ -1,0 +1,6 @@
+ultralytics
+opencv-python
+pyserial
+requests
+flask
+waitress

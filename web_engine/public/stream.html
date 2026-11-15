@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITLS - Live Feed</title>
+    <link rel="icon" type="image/png" href="images/logo.png">
+    <link rel="stylesheet" href="/shared_css/shared.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>ITLS</h2>
+        <a href="stream.html"  style="background-color: #0a0a0a;">Live Feed</a>
+        <a href="phases.html">Phase info</a>
+        <a href="users.html">User Management</a>
+        <a href="settings.html">System Config</a>
+        <a href="reports.html">Data Reports</a>
+    </div>
+    
+    <div class="content">
+        <form id="account" action="/api/logout" method="POST">
+        <button type="submit" id="logout-btn">Log Out</button>
+        </form>
+
+        <h1>Live Edge Vision</h1>
+
+        <p>Target Object: Toy Car</p>
+        <div class="card" style="width: fit-content;">
+            <img id="video-container" src="http://localhost:5000/video_feed" alt="Live Intersection Feed" style="max-width: 950px;min-width: 700px">
+        </div>
+    </div>
+
+    <div class="footer">
+            <p class="footer-text">ITLS &copy; 2026</p>
+    </div>
+</body>
+<script src="/shared_scripts/shared.js"></script>
+</html>
