@@ -1,0 +1,5 @@
+# Ignore all secrets files anywhere in the project
+.env
+.env.local
+# Ignore Node.js dependencies
+node_modules/
