@@ -94,8 +94,8 @@ cd <repo-folder>
 
 **2. Set up the database**
 ```
-Note: I am making some changes in the database, the code for SQL code
-for re-creating the database or a database export will be uploaded soon.
+Note: I am making some changes in the database, the SQL code for
+re-creating the database or a database export will be uploaded soon.
 ```
 
 **3. Install the Python engine**
