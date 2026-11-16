@@ -4,7 +4,7 @@ An AI and IoT-driven adaptive traffic signal controller for improving traffic fl
 ![Picture1](./docs/img_1.jpg)
 ![Picture2](./docs/img_2.jpg)
 ![Picture3](./docs/img_3.jpg)
-![Picture5](./docs/img_5.jpg)
+![Picture5](./docs/img_5.png)
 
 ## Project Overview
 
