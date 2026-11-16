@@ -93,7 +93,7 @@ cd <repo-folder>
 ```
 
 **2. Set up the database**
-```bash
+```text
 Note: I am making some changes in the database, the code for SQL code
 for re-creating the database or a database export will be uploaded soon.
 ```
@@ -150,7 +150,7 @@ The detection model is YOLOv11n, trained in Google Colab on a custom vehicle dat
 **Note:** the original Colab notebook was lost. A rebuilt notebook is in progress, and the filename is marked accordingly. Until it is published, the weights in best.pt are the trained result.
 
 **To retrain or inspect training**
-1. Open notebooks/train_yolo11_*.ipynb in [Google Colab](https://colab.research.google.com/) (File → Upload notebook) and set the runtime to **GPU**.
+1. Open notebooks/train_yolo11_*.ipynb in [Google Colab](https://colab.research.google.com/) (File > Upload notebook) and set the runtime to **GPU**.
 2. Upload the dataset and data.yaml, and update the paths in data.yaml to match.
 3. Install the library: pip install ultralytics
 4. Train:
