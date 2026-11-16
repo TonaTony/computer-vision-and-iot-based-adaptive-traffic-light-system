@@ -94,7 +94,7 @@ cd <repo-folder>
 
 **2. Set up the database**
 ```
-Note: I am making some changes in the database, the SQL code for
+Note: I am making some changes on the database, the SQL code for
 re-creating the database or a database export will be uploaded soon.
 ```
 
