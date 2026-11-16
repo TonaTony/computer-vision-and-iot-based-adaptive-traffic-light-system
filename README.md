@@ -93,7 +93,7 @@ cd <repo-folder>
 ```
 
 **2. Set up the database**
-```text
+```
 Note: I am making some changes in the database, the code for SQL code
 for re-creating the database or a database export will be uploaded soon.
 ```
