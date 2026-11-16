@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 1
+names: ['toy_car']
+
+roboflow:
+  workspace: 2ts-workspace
+  project: toy_car_detection-afqzi
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/2ts-workspace/toy_car_detection-afqzi/dataset/1
