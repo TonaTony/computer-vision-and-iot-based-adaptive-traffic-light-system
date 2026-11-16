@@ -119,7 +119,11 @@ Edit web_engine/.env with your MySQL credentials and server port.
 2. Select your ESP32 board and COM port.
 3. Upload. Use adaptive_timer_esp32_v2.cpp for adaptive control, or fixed_timer_esp32.cpp as the fixed-timer baseline.
 
-## Running the Application
+## Running the Project
+```
+Note: I will be uploading a list of the electronic components
+and their layout soon.
+```
 
 Start the web engine first so it is ready to receive payloads, then the Python engine.
 
