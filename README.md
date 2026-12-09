@@ -151,7 +151,7 @@ The detection model is YOLOv11n, trained in Google Colab on a custom vehicle dat
 - notebooks/data.yaml holds the dataset configuration (paths and class names) and my Roboflow dataset link.
 - notebooks/train_yolo11_*.ipynb is the training notebook.
 
-**Note:** the original Colab notebook was lost. A rebuilt notebook is in progress, and the filename is marked accordingly. Until it is published, the weights in best.pt are the trained result.
+**Note:** the original Colab notebook was lost due to connection drop before I did an export. A rebuilt notebook will be uploaded soon, and the filename is marked accordingly. Until it is published, the weights in best.pt are the trained result.
 
 **To retrain or inspect training**
 1. Open notebooks/train_yolo11_*.ipynb in [Google Colab](https://colab.research.google.com/) (File > Upload notebook) and set the runtime to **GPU**.
